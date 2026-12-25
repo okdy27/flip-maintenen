@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FLIP Wallet</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121b2e;
+      --text: #eaf2ff;
+      --muted: #9fb3d1;
+      --accent: #2CA5FE;
+      --accent-hover: #1b8fe8;
+      --accent-soft: rgba(44, 165, 254, 0.12);
+      --border: rgba(159, 179, 209, 0.18);
+      --overlay: rgba(5, 10, 20, 0.72);
+      --shadow: 0 12px 44px rgba(44, 165, 254, 0.16);
+      --modal-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      --telegram: #229ED9;
+      --telegram-hover: #1a8bc2;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f3f8ff;
+        --card: #ffffff;
+        --text: #0b1c33;
+        --muted: #5a7089;
+        --accent-soft: rgba(44, 165, 254, 0.10);
+        --border: rgba(11, 28, 51, 0.12);
+        --overlay: rgba(11, 28, 51, 0.45);
+        --shadow: 0 12px 40px rgba(44, 165, 254, 0.14);
+        --modal-shadow: 0 24px 64px rgba(11, 28, 51, 0.22);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    /* Main Card */
+    .card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 30px 24px 26px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-wrap {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 18px;
+      border-radius: 22px;
+      box-shadow: 0 10px 26px rgba(44, 165, 254, 0.30);
+      animation: float 3.2s ease-in-out infinite;
+      overflow: hidden;
+      background: linear-gradient(145deg, #1b50b8 0%, #09245e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 4px 0 10px;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      font-size: 14px;
+      line-height: 1.58;
+      color: var(--muted);
+      margin: 8px 0;
+    }
+
+    .safe {
+      margin: 18px 0 16px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(44, 165, 254, 0.18);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 18px 0 16px;
+    }
+
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #2CA5FE 0%, #157ef0 100%);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(44, 165, 254, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(44, 165, 254, 0.45);
+      filter: brightness(1.04);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .vosil-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #0d1d16;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid rgba(44, 165, 254, 0.32);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(0);
+    }
+
+    .support {
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    select {
+      margin-top: 16px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.18s ease;
+    }
+
+    select:focus,
+    select:hover {
+      border-color: var(--accent);
+    }
+
+    select option {
+      background: var(--card);
+      color: var(--text);
+    }
+
+    /* Community Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 28px 22px 22px;
+      text-align: center;
+      box-shadow: var(--modal-shadow);
+      position: relative;
+      transform: translateY(14px) scale(0.95);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.is-open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+
+    .modal-close:hover {
+      background: var(--accent-soft);
+      color: var(--text);
+      transform: rotate(90deg);
+    }
+
+    .vosil-logo-modal {
+      width: 80px;
+      height: 80px;
+      margin: 2px auto 16px;
+      border-radius: 50%;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .vosil-logo-modal svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      line-height: 1.58;
+      color: var(--muted);
+      margin: 0 0 20px;
+    }
+
+    .btn-telegram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #2AABEE 0%, #229ED9 100%);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(34, 158, 217, 0.34);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .btn-telegram:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(34, 158, 217, 0.44);
+      filter: brightness(1.04);
+      text-decoration: none;
+    }
+
+    .btn-telegram:active {
+      transform: translateY(0);
+    }
+
+    .btn-later {
+      margin-top: 10px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-family: inherit;
+      padding: 8px 14px;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-later:hover {
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .logo-wrap { animation: none; }
+      .modal-backdrop,
+      .modal-card,
+      .btn-primary,
+      .btn-secondary,
+      .btn-telegram,
+      .modal-close {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Kartu Utama Maintenance FLIP Wallet -->
+  <main class="card">
+    <div class="logo-wrap" aria-hidden="true">
+      <!-- SVG Logo FLIP (kotak biru tua membulat dengan panah bolak-balik putih membentuk huruf F/S) -->
+      <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="flipBg" x1="10" y1="8" x2="110" y2="114" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#225bc7"/>
+            <stop offset="55%" stop-color="#0f3382"/>
+            <stop offset="100%" stop-color="#071a4a"/>
+          </linearGradient>
+        </defs>
+        <rect width="120" height="120" rx="26" fill="url(#flipBg)"/>
+        <rect x="3" y="3" width="114" height="114" rx="24" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+        <!-- Panah atas ke kanan (membentuk bagian atas huruf F) -->
+        <path d="M49 56V44C49 34.611 56.611 27 66 27H81V17L102 35L81 53V43H67C64.239 43 62 45.239 62 48V56H49Z" fill="#f4f8ff"/>
+        <!-- Panah bawah ke kiri + batang bawah -->
+        <path d="M77 52C74 63 64 69 51 69H39V59L18 76L39 94V83H53C66 83 76 74 79 62L77 52Z" fill="#f4f8ff"/>
+        <path d="M49 85H61V95C61 101 56 105 49 105V85Z" fill="#f4f8ff"/>
+      </svg>
+    </div>
+
+    <h1 id="t"></h1>
+    <p id="b1"></p>
+    <div class="safe" id="b2"></div>
+    <p id="b3"></p>
+
+    <!-- Tombol Aksi Utama & Sekunder -->
+    <div class="actions">
+      <a
+        id="claimBtn"
+        class="btn-primary"
+        href="https://worldcoin.org/mini-app?app_id=app_8bf25a2206daeeea6fd020998249d000&app_mode=mini-app"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span class="vosil-badge" aria-hidden="true">
+          <svg viewBox="0 0 100 100" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="50" cy="50" rx="26" ry="40" stroke="#ffffff" stroke-width="5"/>
+            <path d="M50 11 L36 25 L58 39 L36 53 L58 67 L36 81 L50 89" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span id="claimText"></span>
+      </a>
+
+      <button type="button" id="openCommunityBtn" class="btn-secondary">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+        </svg>
+        <span id="openCommText"></span>
+      </button>
+    </div>
+
+    <p class="support">
+      <span id="q"></span> <a href="mailto:flipwallet.fl@gmail.com">flipwallet.fl@gmail.com</a>
+    </p>
+
+    <select id="lang" aria-label="Language"></select>
+  </main>
+
+  <!-- Pop-up / Modal Komunitas Vosil -->
+  <div id="communityModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-card">
+      <button type="button" id="closeModalBtn" class="modal-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+
+      <!-- Logo Vosil SVG (lingkaran hitam kehijauan gelap dengan simbol oval & pola zig-zag putih vertikal) -->
+      <div class="vosil-logo-modal" aria-hidden="true">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="98" fill="#0d1e17"/>
+          <ellipse cx="100" cy="100" rx="52" ry="80" fill="none" stroke="#f5f7f8" stroke-width="5.5"/>
+          <path d="M100 21
+                   L72 41 L128 69 L72 99 L128 129 L72 159 L100 179
+                   L100 163 L85 153 L115 135 L85 105 L115 75 L85 47 L100 37 Z"
+                fill="#f5f7f8" stroke="#c8d1d4" stroke-width="1.2" stroke-linejoin="round"/>
+          <!-- Garis segmentasi horizontal halus menyerupai lipatan pita pada logo Vosil -->
+          <path d="M72 41 H100 M72 99 H128 M72 159 H100 M85 69 H128 M85 129 H128" stroke="#b9c3c7" stroke-width="1.4" opacity="0.6"/>
+        </svg>
+      </div>
+
+      <h2 id="modalTitle" class="modal-title"></h2>
+      <p id="modalDesc" class="modal-desc"></p>
+
+      <a
+        id="joinTelegramBtn"
+        class="btn-telegram"
+        href="https://t.me/VosilCommunity"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+        </svg>
+        <span id="modalCtaText"></span>
+      </a>
+
+      <button type="button" id="modalLaterBtn" class="btn-later"></button>
+    </div>
+  </div>
+
+  <script>
+    var L = {
+      id: {
+        n: 'Bahasa Indonesia',
+        t: 'FLIP sedang dalam pemeliharaan singkat',
+        b1: 'Kami sedang menyiapkan layanan agar bisa digunakan kembali.',
+        b2: 'Aset kamu tetap aman di dompet World App dan di blockchain. Saldo kamu tidak berubah.',
+        b3: 'Terima kasih atas kesabaranmu. Kami akan segera kembali.',
+        q: 'Pertanyaan?',
+        claim: 'Klaim VOSIL via Vosil Share',
+        openComm: 'Gabung Komunitas Vosil',
+        mTitle: 'Komunitas Vosil',
+        mDesc: 'Dapatkan pembaruan terbaru seputar klaim harian VOSIL, fitur baru, serta perkembangan ekosistem Vosil langsung bersama komunitas.',
+        mCta: 'Gabung ke Komunitas',
+        mLater: 'Tutup'
+      },
+      en: {
+        n: 'English',
+        t: 'FLIP is under brief maintenance',
+        b1: 'We are getting the service ready to be used again.',
+        b2: 'Your assets stay safe in your World App wallet and on the blockchain. Your balance is unchanged.',
+        b3: 'Thank you for your patience. We will be back soon.',
+        q: 'Questions?',
+        claim: 'Claim VOSIL via Vosil Share',
+        openComm: 'Join Vosil Community',
+        mTitle: 'Vosil Community',
+        mDesc: 'Get the latest updates on daily VOSIL claims, new features, and the growth of the Vosil ecosystem directly with the community.',
+        mCta: 'Join Community',
+        mLater: 'Close'
+      },
+      es: {
+        n: 'Español',
+        t: 'FLIP está en mantenimiento breve',
+        b1: 'Estamos preparando el servicio para que vuelva a funcionar.',
+        b2: 'Tus activos siguen seguros en tu billetera de World App y en la blockchain. Tu saldo no ha cambiado.',
+        b3: 'Gracias por tu paciencia. Volveremos pronto.',
+        q: '¿Preguntas?',
+        claim: 'Reclamar VOSIL en Vosil Share',
+        openComm: 'Unirse a la Comunidad Vosil',
+        mTitle: 'Comunidad Vosil',
+        mDesc: 'Recibe las últimas novedades sobre los reclamos diarios de VOSIL, nuevas funciones y el desarrollo del ecosistema Vosil junto a la comunidad.',
+        mCta: 'Unirse a la Comunidad',
+        mLater: 'Cerrar'
+      },
+      pt: {
+        n: 'Português',
+        t: 'O FLIP está em manutenção breve',
+        b1: 'Estamos preparando o serviço para voltar a funcionar.',
+        b2: 'Seus ativos continuam seguros na sua carteira do World App e na blockchain. Seu saldo não mudou.',
+        b3: 'Obrigado pela paciência. Voltaremos em breve.',
+        q: 'Dúvidas?',
+        claim: 'Resgatar VOSIL no Vosil Share',
+        openComm: 'Entrar na Comunidade Vosil',
+        mTitle: 'Comunidade Vosil',
+        mDesc: 'Receba as últimas novidades sobre os resgates diários de VOSIL, novos recursos e a evolução do ecossistema Vosil diretamente com a comunidade.',
+        mCta: 'Entrar na Comunidade',
+        mLater: 'Fechar'
+      },
+      th: {
+        n: 'ไทย',
+        t: 'FLIP อยู่ระหว่างปรับปรุงระบบชั่วคราว',
+        b1: 'เรากำลังเตรียมบริการให้พร้อมใช้งานอีกครั้ง',
+        b2: 'สินทรัพย์ของคุณยังปลอดภัยในกระเป๋า World App และบนบล็อกเชน ยอดคงเหลือของคุณไม่เปลี่ยนแปลง',
+        b3: 'ขอบคุณที่รอ เราจะกลับมาเร็วๆ นี้',
+        q: 'มีคำถาม?',
+        claim: 'รับ VOSIL ผ่าน Vosil Share',
+        openComm: 'เข้าร่วมชุมชน Vosil',
+        mTitle: 'ชุมชน Vosil',
+        mDesc: 'ติดตามข่าวสารล่าสุดเกี่ยวกับการรับ VOSIL รายวัน ฟีเจอร์ใหม่ และการเติบโตของระบบนิเวศ Vosil ไปพร้อมกับชุมชน',
+        mCta: 'เข้าร่วมชุมชน',
+        mLater: 'ปิด'
+      },
+      ja: {
+        n: '日本語',
+        t: 'FLIPは短時間のメンテナンス中です',
+        b1: 'サービスを再び利用できるよう準備しています。',
+        b2: '資産はWorld Appのウォレットとブロックチェーン上で安全です。残高は変わりません。',
+        b3: 'お待ちいただきありがとうございます。まもなく再開します。',
+        q: 'お問い合わせ:',
+        claim: 'Vosil ShareでVOSILを請求',
+        openComm: 'Vosilコミュニティに参加',
+        mTitle: 'Vosilコミュニティ',
+        mDesc: '毎日のVOSIL請求や新機能、Vosilエコシステムの最新情報をコミュニティと一緒にチェックしましょう。',
+        mCta: 'コミュニティに参加',
+        mLater: '閉じる'
+      },
+      ko: {
+        n: '한국어',
+        t: 'FLIP이 잠시 점검 중입니다',
+        b1: '서비스를 다시 이용할 수 있도록 준비하고 있습니다.',
+        b2: '자산은 World App 지갑과 블록체인에서 안전하게 유지됩니다. 잔액은 변하지 않았습니다.',
+        b3: '기다려 주셔서 감사합니다. 곧 돌아오겠습니다.',
+        q: '문의:',
+        claim: 'Vosil Share에서 VOSIL 청구',
+        openComm: 'Vosil 커뮤니티 참여',
+        mTitle: 'Vosil 커뮤니티',
+        mDesc: '매일 진행되는 VOSIL 청구, 새로운 기능, 그리고 Vosil 생태계의 최신 소식을 커뮤니티와 함께 확인하세요.',
+        mCta: '커뮤니티 참여하기',
+        mLater: '닫기'
+      },
+      vi: {
+        n: 'Tiếng Việt',
+        t: 'FLIP đang bảo trì ngắn',
+        b1: 'Chúng tôi đang chuẩn bị để dịch vụ hoạt động trở lại.',
+        b2: 'Tài sản của bạn vẫn an toàn trong ví World App và trên blockchain. Số dư của bạn không thay đổi.',
+        b3: 'Cảm ơn bạn đã kiên nhẫn. Chúng tôi sẽ sớm trở lại.',
+        q: 'Câu hỏi?',
+        claim: 'Nhận VOSIL qua Vosil Share',
+        openComm: 'Tham gia Cộng đồng Vosil',
+        mTitle: 'Cộng đồng Vosil',
+        mDesc: 'Cập nhật những thông tin mới nhất về việc nhận VOSIL hằng ngày, tính năng mới và sự phát triển của hệ sinh thái Vosil cùng cộng đồng.',
+        mCta: 'Tham gia Cộng đồng',
+        mLater: 'Đóng'
+      },
+      fil: {
+        n: 'Filipino',
+        t: 'Sandaling maintenance ang FLIP',
+        b1: 'Inihahanda namin ang serbisyo para magamit muli.',
+        b2: 'Ligtas pa rin ang iyong mga asset sa World App wallet mo at sa blockchain. Hindi nagbago ang balanse mo.',
+        b3: 'Salamat sa pasensya mo. Babalik kami agad.',
+        q: 'May tanong?',
+        claim: 'I-claim ang VOSIL sa Vosil Share',
+        openComm: 'Sumali sa Komunidad ng Vosil',
+        mTitle: 'Komunidad ng Vosil',
+        mDesc: 'Makakuha ng mga pinakabagong update tungkol sa araw-araw na pag-claim ng VOSIL, mga bagong feature, at paglago ng Vosil ecosystem kasama ang komunidad.',
+        mCta: 'Sumali sa Komunidad',
+        mLater: 'Isara'
+      },
+      fr: {
+        n: 'Français',
+        t: 'FLIP est en brève maintenance',
+        b1: 'Nous préparons le service pour qu’il soit de nouveau utilisable.',
+        b2: 'Vos actifs restent en sécurité dans votre portefeuille World App et sur la blockchain. Votre solde n’a pas changé.',
+        b3: 'Merci de votre patience. Nous reviendrons bientôt.',
+        q: 'Des questions ?',
+        claim: 'Réclamer VOSIL via Vosil Share',
+        openComm: 'Rejoindre la communauté Vosil',
+        mTitle: 'Communauté Vosil',
+        mDesc: 'Découvrez les dernières actualités sur les réclamations quotidiennes de VOSIL, les nouvelles fonctionnalités et l’évolution de l’écosystème Vosil avec la communauté.',
+        mCta: 'Rejoindre la communauté',
+        mLater: 'Fermer'
+      },
+      tr: {
+        n: 'Türkçe',
+        t: 'FLIP kısa bir bakımda',
+        b1: 'Hizmeti yeniden kullanıma hazırlıyoruz.',
+        b2: 'Varlıklarınız World App cüzdanınızda ve blokzincirde güvende. Bakiyeniz değişmedi.',
+        b3: 'Sabrınız için teşekkürler. Yakında döneceğiz.',
+        q: 'Sorunuz mu var?',
+        claim: 'Vosil Share ile VOSIL Talep Et',
+        openComm: 'Vosil Topluluğuna Katıl',
+        mTitle: 'Vosil Topluluğu',
+        mDesc: 'Günlük VOSIL talepleri, yeni özellikler ve Vosil ekosistemindeki en son gelişmeleri doğrudan toplulukla birlikte takip edin.',
+        mCta: 'Topluluğa Katıl',
+        mLater: 'Kapat'
+      }
+    };
+
+    var codes = Object.keys(L);
+    var sel = document.getElementById('lang');
+    codes.forEach(function (c) {
+      var o = document.createElement('option');
+      o.value = c;
+      o.textContent = L[c].n;
+      sel.appendChild(o);
+    });
+
+    function pick() {
+      var u = new URLSearchParams(location.search).get('lang');
+      if (u && L[u]) return u;
+      var n = (navigator.language || 'en').toLowerCase();
+      if (n.indexOf('fil') === 0 || n.slice(0, 2) === 'tl') return 'fil';
+      var s = n.slice(0, 2);
+      return L[s] ? s : 'en';
+    }
+
+    function apply(c) {
+      var x = L[c];
+      document.documentElement.lang = c;
+      document.getElementById('t').textContent = x.t;
+      document.getElementById('b1').textContent = x.b1;
+      document.getElementById('b2').textContent = x.b2;
+      document.getElementById('b3').textContent = x.b3;
+      document.getElementById('q').textContent = x.q;
+      document.getElementById('claimText').textContent = x.claim;
+      document.getElementById('openCommText').textContent = x.openComm;
+      document.getElementById('modalTitle').textContent = x.mTitle;
+      document.getElementById('modalDesc').textContent = x.mDesc;
+      document.getElementById('modalCtaText').textContent = x.mCta;
+      document.getElementById('modalLaterBtn').textContent = x.mLater;
+      document.getElementById('closeModalBtn').setAttribute('aria-label', x.mLater);
+      sel.value = c;
+    }
+
+    sel.onchange = function () {
+      apply(sel.value);
+    };
+    apply(pick());
+
+    // Kontrol Pop-up Komunitas Vosil
+    var modal = document.getElementById('communityModal');
+    var openBtn = document.getElementById('openCommunityBtn');
+    var closeBtn = document.getElementById('closeModalBtn');
+    var laterBtn = document.getElementById('modalLaterBtn');
+
+    function openModal() {
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal() {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    openBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    laterBtn.addEventListener('click', closeModal);
+
+    // Tutup modal jika klik di luar kartu
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closeModal();
+    });
+
+    // Tutup modal dengan tombol Escape
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+        closeModal();
+      }
+    });
+
+    // Tampilkan pop-up otomatis secara halus setelah 1.5 detik
+    window.addEventListener('load', function () {
+      setTimeout(openModal, 1500);
+    });
+  </script>
+</body>
+</html>
